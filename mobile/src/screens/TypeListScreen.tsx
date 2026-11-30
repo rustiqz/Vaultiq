@@ -8,7 +8,7 @@ import ItemAvatar from '../ItemAvatar';
 import { displayName, text } from '../itemContent';
 import type { VaultStackScreenProps } from '../navigation';
 import * as storage from '../storage';
-import { colors, fonts, spacing } from '../theme';
+import { colors, fonts, inkAlpha, spacing } from '../theme';
 import { Card, SearchBar } from '../ui';
 import useRefreshOnRemoteChange from '../useRefreshOnRemoteChange';
 import { loadThenRefresh } from '../lib/syncCache';
@@ -97,7 +97,7 @@ export default function TypeListScreen({ route, navigation }: VaultStackScreenPr
       keyExtractor={item => item.id}
       ListFooterComponent={visible.length > 0 ? <ListEnd text={END_TEXT[itemType]} /> : undefined}
       // eslint-disable-next-line react/no-unstable-nested-components -- FlatList's own documented separator shape.
-      ItemSeparatorComponent={() => <View style={styles.rowGap} />}
+      ItemSeparatorComponent={() => <View style={styles.rowDivider} />}
       ListHeaderComponent={
         <View style={styles.header}>
           {/* Nothing to search while there is nothing here. */}
@@ -135,7 +135,7 @@ export default function TypeListScreen({ route, navigation }: VaultStackScreenPr
               ? text(item.content, 'email') || text(item.content, 'city')
               : 'Secure note';
         return (
-          <Card onPress={() => openItem(item)}>
+          <Card style={styles.listRow} onPress={() => openItem(item)}>
             <View style={styles.row}>
               <ItemAvatar itemType={item.itemType} content={item.content} id={item.id} />
               <View style={styles.rowText}>
@@ -163,16 +163,21 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
-  rowGap: {
-    height: spacing.sm,
+  rowDivider: {
+    height: 1,
+    backgroundColor: inkAlpha(0.1),
+  },
+  listRow: {
+    backgroundColor: 'transparent',
+    borderRadius: 0,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 5,
-    padding: 13,
+    paddingVertical: spacing.md,
   },
   rowText: {
     flex: 1,

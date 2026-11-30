@@ -26,16 +26,17 @@ export default function UnlockScreen(props: {
       )}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.brand}>
-          <LogoMark variant="locked" size={72} color={colors.ink} stateColor={colors.sage} />
+          <LogoMark variant="locked" size={44} color={colors.ink} stateColor={colors.sage} />
           <View style={styles.brandText}>
             <Text style={styles.brandTitle}>Vaultiq</Text>
-            <Text style={styles.brandSubtitle} numberOfLines={1}>
-              Locked · {props.deviceName ?? 'This device'}
-            </Text>
           </View>
         </View>
+        <View style={styles.intro}>
+          <Text style={styles.unlockTitle}>Unlock your vault</Text>
+          <Text style={styles.brandSubtitle} numberOfLines={1}>{props.deviceName ?? 'This device'}</Text>
+        </View>
         <SecretField label="Master password" value={password} onChangeText={setPassword} />
-        <Button title={props.busy ? 'Unlocking…' : 'Unlock'} disabled={props.busy} onPress={() => props.onSubmit(password)} />
+        <Button title={props.busy ? 'Unlocking…' : 'Unlock vault'} disabled={props.busy} onPress={() => props.onSubmit(password)} />
         {props.biometricEnabled && (
           <Button title="Use fingerprint" variant="outline" disabled={props.busy} onPress={props.onBiometric} />
         )}
@@ -57,29 +58,35 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: spacing.lg,
-    gap: spacing.sm + 6,
+    gap: spacing.md,
   },
   brand: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 18,
-    marginBottom: spacing.md,
+    gap: spacing.sm + 4,
+    marginBottom: spacing.lg,
   },
   brandText: {
-    alignItems: 'center',
-    gap: 6,
+    gap: 4,
+  },
+  intro: {
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+  },
+  unlockTitle: {
+    fontFamily: fonts.condensedSemiBold,
+    fontSize: 34,
+    lineHeight: 38,
+    color: colors.ink,
   },
   brandTitle: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 22,
-    letterSpacing: 1.3,
-    textTransform: 'uppercase',
+    fontSize: 20,
     color: colors.ink,
   },
   brandSubtitle: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 12,
-    letterSpacing: 1.7,
-    textTransform: 'uppercase',
+    fontFamily: fonts.body,
+    fontSize: 14,
     color: colors.ink,
   },
   errorBanner: {

@@ -104,20 +104,20 @@ export function showDropdown(
 
   const sheet = doc.createElement("style");
   sheet.textContent = `${SKIN}
-    .head { display: flex; align-items: center; padding: 10px 12px 6px; }
+    .head { display: flex; align-items: center; padding: 12px 14px 8px; }
     .count { margin-left: auto; font: 500 11px/1 ${FONT}; letter-spacing: 0; text-transform: none; color: var(--muted); }
     ul {
-      margin: 0; padding: 2px 6px 6px; list-style: none;
+      margin: 0; padding: 2px 8px 8px; list-style: none;
       max-height: 252px; overflow-y: auto; scrollbar-width: thin;
     }
     button {
       all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px;
-      width: 100%; padding: 8px; border-radius: 9px; cursor: pointer; color: var(--ink);
+      width: 100%; padding: 9px 10px; border-radius: 11px; cursor: pointer; color: var(--ink);
     }
     button:hover, button:focus-visible { background: var(--hover); }
     button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
     .avatar {
-      flex: none; width: 30px; height: 30px; border-radius: 8px;
+      flex: none; width: 32px; height: 32px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
       background: #fff; border: 1px solid var(--line); font: 700 13px/1 ${FONT};
     }

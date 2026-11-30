@@ -338,9 +338,7 @@ const styles = StyleSheet.create({
   },
   fillButtonText: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 12,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 14,
     color: colors.onInk,
   },
   actionsRow: {
@@ -350,9 +348,8 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
-    height: 48,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    height: 52,
+    backgroundColor: colors.surface,
     borderRadius: radii.button,
     flexDirection: 'row',
     alignItems: 'center',
@@ -361,9 +358,7 @@ const styles = StyleSheet.create({
   },
   actionButtonText: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 12,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 14,
     color: colors.ink,
   },
   searchArea: {

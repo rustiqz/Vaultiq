@@ -342,8 +342,8 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.screen,
-    paddingTop: 18,
-    paddingBottom: spacing.screen,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
     gap: spacing.md,
   },
   strengthMeter: {
@@ -383,8 +383,7 @@ const styles = StyleSheet.create({
   },
   qrButton: {
     minHeight: 90,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    backgroundColor: colors.surface,
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -398,8 +397,6 @@ const styles = StyleSheet.create({
   qrButtonTitle: {
     fontFamily: fonts.semiCondensedBold,
     fontSize: 15,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
     color: colors.ink,
   },
   qrButtonHint: {
@@ -417,9 +414,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm + 2,
     paddingHorizontal: spacing.screen,
-    paddingTop: spacing.sm + 4,
-    paddingBottom: 22,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: inkAlpha(0.12),
+    borderTopColor: inkAlpha(0.08),
+    backgroundColor: colors.background,
   },
 });

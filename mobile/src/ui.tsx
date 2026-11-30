@@ -21,6 +21,7 @@ function Field(props: {
   multiline?: boolean;
   optional?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <View style={styles.fieldLabelRow}>
@@ -28,7 +29,9 @@ function Field(props: {
         {props.optional === true && <Text style={styles.optional}>Optional</Text>}
       </View>
       <TextInput
-        style={[styles.input, props.multiline === true && styles.inputMultiline, props.error !== undefined && styles.inputError]}
+        style={[styles.input, focused && styles.inputFocused, props.multiline === true && styles.inputMultiline, props.error !== undefined && styles.inputError]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCapitalize={props.autoCapitalize ?? 'sentences'}
         autoCorrect={false}
         keyboardType={props.keyboardType}
@@ -59,12 +62,13 @@ function SecretField(props: {
   hint?: string;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const [focused, setFocused] = useState(false);
   const { copied, markCopied } = useCopiedFeedback();
   const editable = props.editable ?? props.onChangeText !== undefined;
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{props.label}</Text>
-      <View style={styles.secretBox}>
+      <View style={[styles.secretBox, focused && styles.inputFocused]}>
         {copied ? (
           <Text style={[styles.secretInput, styles.copiedValue]}>Copied</Text>
         ) : editable ? (
@@ -75,19 +79,21 @@ function SecretField(props: {
             secureTextEntry={!revealed}
             value={props.value}
             onChangeText={props.onChangeText}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
           />
         ) : (
           <Text style={styles.secretInput} numberOfLines={1}>
             {revealed ? props.value : '•'.repeat(Math.min(props.value.length, 14))}
           </Text>
         )}
-        <Pressable style={styles.secretAction} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
+        <Pressable style={({ pressed }) => [styles.secretAction, pressed && styles.pressed]} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
           {/* No separate closed-eye glyph in the design -- the toggle reuses this one. */}
           <Icon name="reveal" size={19} color={colors.ink} />
         </Pressable>
         {props.onCopy !== undefined && (
           <Pressable
-            style={[styles.secretAction, styles.secretActionFilled]}
+            style={({ pressed }) => [styles.secretAction, styles.secretActionFilled, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel={`Copy ${props.label}`}
             onPress={() => {
@@ -104,21 +110,24 @@ function SecretField(props: {
   );
 }
 
-function Button(props: { title: string; onPress: () => void; disabled?: boolean; variant?: 'solid' | 'outline'; flex?: boolean }) {
+function Button(props: { title: string; onPress: () => void; disabled?: boolean; variant?: 'solid' | 'outline' | 'text'; flex?: boolean }) {
   const outline = props.variant === 'outline';
+  const textOnly = props.variant === 'text';
   return (
     <Pressable
-      style={[
+      style={({ pressed }) => [
         styles.button,
-        outline ? styles.buttonOutline : styles.buttonSolid,
+        textOnly ? styles.buttonTertiary : outline ? styles.buttonOutline : styles.buttonSolid,
         props.disabled === true && styles.buttonDisabled,
         props.flex === true && styles.buttonFlex,
+        pressed && styles.pressed,
       ]}
       disabled={props.disabled}
       onPress={props.onPress}
+      accessibilityRole="button"
     >
       <Text
-        style={[styles.buttonText, outline ? styles.buttonTextOutline : styles.buttonTextSolid]}
+        style={[styles.buttonText, outline || textOnly ? styles.buttonTextOutline : styles.buttonTextSolid]}
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
@@ -131,7 +140,7 @@ function Button(props: { title: string; onPress: () => void; disabled?: boolean;
 
 function Chip(props: { label: string; icon?: Parameters<typeof Icon>[0]['name']; onPress: () => void }) {
   return (
-    <Pressable style={styles.chip} onPress={props.onPress}>
+    <Pressable style={({ pressed }) => [styles.chip, pressed && styles.pressed]} onPress={props.onPress} accessibilityRole="button">
       {props.icon !== undefined && <Icon name={props.icon} size={14} color={colors.ink} strokeWidth={2.2} />}
       <Text style={styles.chipText}>{props.label}</Text>
     </Pressable>
@@ -139,8 +148,9 @@ function Chip(props: { label: string; icon?: Parameters<typeof Icon>[0]['name'];
 }
 
 function SearchBar(props: { value: string; onChangeText: (text: string) => void; placeholder: string }) {
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.searchBar}>
+    <View style={[styles.searchBar, focused && styles.searchBarFocused]}>
       <Icon name="search" size={18} color={colors.ink} />
       <TextInput
         style={styles.searchInput}
@@ -148,6 +158,8 @@ function SearchBar(props: { value: string; onChangeText: (text: string) => void;
         placeholderTextColor={inkAlpha(0.55)}
         value={props.value}
         onChangeText={props.onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
       />
     </View>
   );
@@ -168,13 +180,13 @@ function DetailField(props: { label: string; value: string; secure?: boolean; on
         </Text>
         <View style={styles.detailActions}>
           {props.secure === true && (
-            <Pressable style={styles.detailAction} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
+            <Pressable style={({ pressed }) => [styles.detailAction, pressed && styles.pressed]} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
               <Icon name="reveal" size={16} color={colors.ink} />
             </Pressable>
           )}
           {props.onCopy !== undefined && (
             <Pressable
-              style={styles.detailAction}
+              style={({ pressed }) => [styles.detailAction, pressed && styles.pressed]}
               accessibilityRole="button"
               accessibilityLabel={`Copy ${props.label}`}
               onPress={() => {
@@ -215,12 +227,14 @@ function SectionLabel(props: { children: string }) {
 
 /** The card shell every grouped row (device list, settings group, item row) sits in. */
 function Card(props: { children: React.ReactNode; onPress?: () => void; style?: object }) {
-  const Wrapper = props.onPress !== undefined ? Pressable : View;
-  return (
-    <Wrapper style={[styles.card, props.style]} onPress={props.onPress}>
-      {props.children}
-    </Wrapper>
-  );
+  if (props.onPress !== undefined) {
+    return (
+      <Pressable style={({ pressed }) => [styles.card, props.style, pressed && styles.pressed]} onPress={props.onPress} accessibilityRole="button">
+        {props.children}
+      </Pressable>
+    );
+  }
+  return <View style={[styles.card, props.style]}>{props.children}</View>;
 }
 
 /** The "not built yet" dial from 6z: a dashed middle ring, spokes not drawn in. */
@@ -270,7 +284,8 @@ function ConfirmDialog(props: DialogRequest & { visible: boolean; onRequestClose
             {props.buttons.map(button => (
               <Pressable
                 key={button.text}
-                style={[styles.dialogButton, button.destructive === true ? styles.dialogButtonDestructive : styles.dialogButtonOutline]}
+                style={({ pressed }) => [styles.dialogButton, button.destructive === true ? styles.dialogButtonDestructive : styles.dialogButtonOutline, pressed && styles.pressed]}
+                accessibilityRole="button"
                 onPress={() => {
                   props.onRequestClose();
                   button.onPress?.();
@@ -345,14 +360,17 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 54,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: inkAlpha(0.2),
+    borderColor: 'transparent',
     borderRadius: radii.input,
     paddingHorizontal: 14,
     fontFamily: fonts.body,
     fontSize: 15.5,
     color: colors.ink,
+  },
+  inputFocused: {
+    borderColor: colors.ink,
   },
   inputMultiline: {
     minHeight: 120,
@@ -375,9 +393,9 @@ const styles = StyleSheet.create({
   },
   secretBox: {
     minHeight: 62,
-    backgroundColor: colors.card,
-    borderWidth: 2,
-    borderColor: colors.ink,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: 'transparent',
     borderRadius: radii.input,
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -416,6 +434,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
+  pressed: {
+    opacity: 0.82,
+  },
   buttonFlex: {
     flex: 1,
   },
@@ -423,9 +444,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   buttonOutline: {
+    backgroundColor: colors.surface,
+  },
+  buttonTertiary: {
     backgroundColor: 'transparent',
-    borderWidth: 1.5,
-    borderColor: colors.ink,
   },
   buttonDisabled: {
     opacity: 0.5,
@@ -433,9 +455,8 @@ const styles = StyleSheet.create({
   buttonText: {
     fontFamily: fonts.semiCondensedBold,
     fontSize: 15,
-    letterSpacing: 1.2,
+    letterSpacing: 0.2,
     textAlign: 'center',
-    textTransform: 'uppercase',
   },
   buttonTextSolid: {
     color: colors.onInk,
@@ -447,8 +468,7 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 14,
     borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + 3,
@@ -459,13 +479,18 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   searchBar: {
-    height: 48,
+    height: 52,
     backgroundColor: colors.surface,
-    borderRadius: radii.input,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
     paddingHorizontal: 14,
+  },
+  searchBarFocused: {
+    borderColor: colors.ink,
   },
   searchInput: {
     flex: 1,
@@ -483,19 +508,15 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
     borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: inkAlpha(0.14),
   },
   detailRow: {
     minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: inkAlpha(0.16),
     borderRadius: radii.input,
     paddingLeft: 14,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
     gap: spacing.sm,
   },
   detailRowMultiline: {
@@ -579,14 +600,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.rust,
   },
   dialogButtonOutline: {
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    backgroundColor: colors.surface,
   },
   dialogButtonText: {
     fontFamily: fonts.semiCondensedBold,
     fontSize: 14,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    letterSpacing: 0.2,
   },
   dialogButtonTextDestructive: {
     color: colors.onInk,

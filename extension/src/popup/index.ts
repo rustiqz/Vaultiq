@@ -300,7 +300,8 @@ function renderEmpty(): void {
 
   root.replaceChildren(
     el("main", { className: "onboard" }, [
-      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("h1", { textContent: "Welcome to Vaultiq" })]),
+      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("span", { textContent: "Vaultiq" })]),
+      el("h1", { className: "screen-title", textContent: "Welcome to your vault" }),
       el("div", { className: "scope-tabs" }, [createTab, joinTab, restoreTab]),
       ...body,
     ]),
@@ -1118,8 +1119,9 @@ function renderQuick(pending: PendingSaveInfo | null = null): void {
   });
 
   root.replaceChildren(
-    el("main", {}, [
-      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("h1", { textContent: "Vaultiq is locked" })]),
+    el("main", { className: "onboard" }, [
+      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("span", { textContent: "Vaultiq" })]),
+      el("h1", { className: "screen-title", textContent: "Unlock your vault" }),
       ...(pending ? [pendingSaveNotice(pending)] : []),
       el("p", {
         className: "muted",
@@ -1136,7 +1138,8 @@ function renderQuick(pending: PendingSaveInfo | null = null): void {
 function renderLocked(pending: PendingSaveInfo | null = null): void {
   root.replaceChildren(
     el("main", { className: "onboard" }, [
-      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("h1", { textContent: "Vaultiq is locked" })]),
+      el("div", { className: "brand" }, [logoMark({ size: 26 }), el("span", { textContent: "Vaultiq" })]),
+      el("h1", { className: "screen-title", textContent: "Unlock your vault" }),
       ...(pending ? [pendingSaveNotice(pending)] : []),
       passwordForm("Unlock", async (value) => {
         unwrap(await send({ kind: "unlock", masterPassword: value }));
@@ -2041,6 +2044,17 @@ function popupHeader(search?: HTMLInputElement): HTMLElement {
     void renderUnlocked();
   });
 
+  const generator = el("button", {
+    className: "detail-action header-generator",
+    type: "button",
+    title: "Password generator",
+    ariaLabel: "Password generator",
+  }, [icon("regenerate", { size: 18 })]);
+  generator.addEventListener("click", () => {
+    unlockedScreen = "generator";
+    void renderUnlocked();
+  });
+
   const more = el("button", { className: "detail-action", type: "button", title: "More", ariaLabel: "More" }, [
     icon("moreVertical", { size: 18 }),
   ]);
@@ -2108,6 +2122,7 @@ function popupHeader(search?: HTMLInputElement): HTMLElement {
   return el("header", { className: "popup-header" }, [
     brand,
     el("div", { className: "header-search grow" }, [icon("search", { size: 18 }), search]),
+    generator,
     add,
     el("div", { className: "menu-wrap" }, [more, menu]),
   ]);

@@ -146,7 +146,7 @@ export default function VaultHomeScreen({ navigation }: VaultStackScreenProps<'V
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.appBar}>
         <View style={styles.brandRow}>
-          <LogoMark size={26} color={colors.ink} />
+          <LogoMark size={30} color={colors.ink} />
           <Text style={styles.brandWordmark}>Vaultiq</Text>
         </View>
         <Pressable style={styles.appBarAction} onPress={() => setPickerVisible(true)} accessibilityRole="button" accessibilityLabel="New item">
@@ -167,7 +167,7 @@ export default function VaultHomeScreen({ navigation }: VaultStackScreenProps<'V
           keyExtractor={item => item.id}
           ListFooterComponent={visible.length > 0 ? <ListEnd text="That’s every login. The vault is not hiding any more." /> : undefined}
           // eslint-disable-next-line react/no-unstable-nested-components -- FlatList's own documented separator shape.
-          ItemSeparatorComponent={() => <View style={styles.rowGap} />}
+          ItemSeparatorComponent={() => <View style={styles.rowDivider} />}
           ListHeaderComponent={
             <View style={styles.header}>
               <SearchBar value={query} onChangeText={setQuery} placeholder={`Search ${countLogins(items ?? [])} logins`} />
@@ -217,7 +217,7 @@ export default function VaultHomeScreen({ navigation }: VaultStackScreenProps<'V
             const name = displayName(item.itemType, item.content, item.id);
             const sub = text(item.content, 'username') || text(item.content, 'url');
             return (
-              <Card onPress={() => openItem(item)}>
+              <Card style={styles.listRow} onPress={() => openItem(item)}>
                 <View style={styles.row}>
                   <ItemAvatar itemType={item.itemType} content={item.content} id={item.id} />
                   <View style={styles.rowText}>
@@ -245,15 +245,15 @@ export default function VaultHomeScreen({ navigation }: VaultStackScreenProps<'V
           }}
         />
       )}
-      {/* Always one tap away, over the list and the empty state alike. */}
+      {/* The generator stays one tap away; the label makes the shortcut clear. */}
       <Pressable
-        // Same place on the empty vault: that layout keeps clear of it instead.
-        style={styles.fab}
+        style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
         onPress={() => navigation.navigate('Generator')}
         accessibilityRole="button"
         accessibilityLabel="Password generator"
       >
         <Icon name="regenerate" size={24} color={colors.onInk} />
+        <Text style={styles.fabLabel}>Generate</Text>
       </Pressable>
       <NewItemSheet
         visible={pickerVisible}
@@ -279,7 +279,7 @@ function EmptyVault(props: { onAddFirst: () => void }) {
         <Text style={styles.sectionLabel}>Empty vault</Text>
         <Text style={styles.emptyTitle}>Nothing stored{'\n'}here yet</Text>
         <View style={styles.emptyRule} />
-        <Text style={styles.emptyBody}>Everything is encrypted on this device before it ever reaches the server.</Text>
+        <Text style={styles.emptyBody}>Everything you save is encrypted on this device.</Text>
       </View>
       <View>
         {rows.map(row => (
@@ -324,9 +324,7 @@ const styles = StyleSheet.create({
   },
   brandWordmark: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 17,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    fontSize: 20,
     color: colors.ink,
   },
   list: {
@@ -337,17 +335,27 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: spacing.screen,
     bottom: spacing.screen,
-    width: 56,
     height: 56,
-    borderRadius: 28,
+    paddingHorizontal: 20,
+    gap: 10,
+    flexDirection: 'row',
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.ink,
-    elevation: 6,
+    elevation: 3,
     shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  fabPressed: {
+    opacity: 0.82,
+  },
+  fabLabel: {
+    fontFamily: fonts.semiCondensedSemiBold,
+    fontSize: 15,
+    color: colors.onInk,
   },
   listContent: {
     paddingHorizontal: spacing.screen,
@@ -356,7 +364,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   header: {
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   browseSection: {
     gap: spacing.sm + 2,
@@ -375,9 +383,7 @@ const styles = StyleSheet.create({
   browseTile: {
     flex: 1,
     height: 66,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: inkAlpha(0.16),
+    backgroundColor: colors.surface,
     borderRadius: 14,
     paddingHorizontal: 11,
     justifyContent: 'center',
@@ -406,14 +412,19 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.ink,
   },
-  rowGap: {
-    height: spacing.sm,
+  rowDivider: {
+    height: 1,
+    backgroundColor: inkAlpha(0.1),
+  },
+  listRow: {
+    backgroundColor: 'transparent',
+    borderRadius: 0,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
   },
   rowText: {
     flex: 1,
@@ -505,8 +516,6 @@ const styles = StyleSheet.create({
   emptyPrimaryText: {
     fontFamily: fonts.semiCondensedBold,
     fontSize: 15,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
     color: colors.onInk,
   },
   sheetBackdrop: {
