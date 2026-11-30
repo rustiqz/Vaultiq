@@ -57,8 +57,8 @@ export function answerFrom(saving: boolean, name: string, notes: string): Prompt
 }
 
 const SHEET = `${SKIN}
-  .card { padding: 14px 14px 12px; }
-  .brand { color: var(--ink); margin-bottom: 10px; }
+  .card { padding: 16px; }
+  .brand { color: var(--ink); margin-bottom: 12px; }
   .title { font: 700 15px/1.3 ${FONT}; }
   .detail { color: var(--muted); font-size: 12.5px; margin-top: 3px; overflow-wrap: anywhere; }
   /* Small, because there is little to say — but scrollable, so a cramped
@@ -67,17 +67,17 @@ const SHEET = `${SKIN}
   label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 8px; }
   input, textarea {
     display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
-    font: 13px/1.4 ${FONT}; padding: 7px 9px; border-radius: 8px;
+    font: 13px/1.4 ${FONT}; padding: 9px 11px; border-radius: 11px;
     border: 1px solid var(--line); background: #fff; color: var(--ink);
   }
   input:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
   textarea { resize: vertical; min-height: 44px; }
-  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .row { display: flex; gap: 8px; margin-top: 14px; }
   button {
     all: unset; flex: 1; text-align: center; box-sizing: border-box;
-    padding: 9px 10px; border-radius: 9px; cursor: pointer;
+    padding: 10px 12px; border-radius: 12px; cursor: pointer;
     font: 650 13px/1.2 ${FONT}; color: var(--ink);
-    border: 1px solid var(--line);
+    border: 1px solid transparent; background: #F3E8CC;
   }
   button:hover { background: var(--hover); }
   button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
