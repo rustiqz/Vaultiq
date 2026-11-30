@@ -71,9 +71,9 @@ export function inkAlpha(opacity: number): ColorValue {
 
 export const radii = {
   input: 12,
-  button: 12,
+  button: 16,
   pill: 999,
-  card: 14,
+  card: 16,
   sheet: 22,
   dialog: 18,
 } as const;

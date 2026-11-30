@@ -23,7 +23,7 @@ import Icon, { type IconName } from './src/icons';
 import type { ItemContent } from './src/itemContent';
 import LogoMark from './src/LogoMark';
 import * as storage from './src/storage';
-import { brandColors, colors, darkColors, fonts, inkAlpha, lightColors } from './src/theme';
+import { brandColors, colors, darkColors, fonts, lightColors } from './src/theme';
 import { useConfirmDialog } from './src/ui';
 import { startForegroundSync } from './src/lib/foregroundSync';
 import { announceRemoteChange } from './src/lib/remoteChange';
@@ -173,11 +173,13 @@ function VaultTab() {
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
 
 function SettingsTab(props: { onLock: () => void; themeMode: storage.ThemeMode; onThemeChange: (mode: storage.ThemeMode) => void }) {
-  const palette = useColorScheme() === 'dark' ? darkColors : lightColors;
+  const colorScheme = useColorScheme();
+  const palette = colorScheme === 'dark' ? darkColors : lightColors;
+  const isDarkTheme = props.themeMode === 'system' ? colorScheme === 'dark' : props.themeMode === 'dark';
   return (
     <SettingsStack.Navigator screenOptions={{ headerTintColor: palette.ink, headerShadowVisible: false, headerTitleStyle: { fontFamily: fonts.condensedBold, fontSize: 24 } }}>
       <SettingsStack.Screen name="SettingsHome" options={{ title: 'Settings' }}>
-        {screenProps => <SettingsScreen {...screenProps} onLock={props.onLock} themeMode={props.themeMode} onThemeChange={props.onThemeChange} />}
+        {screenProps => <SettingsScreen {...screenProps} onLock={props.onLock} isDarkTheme={isDarkTheme} onThemeChange={props.onThemeChange} />}
       </SettingsStack.Screen>
       <SettingsStack.Screen
         name="AutoLock"
@@ -533,15 +535,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderTopColor: inkAlpha(0.12),
+    backgroundColor: colors.surface,
+    borderTopWidth: 0,
     elevation: 0,
-    height: 68,
+    height: 72,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
   tabIconWrap: {
-    width: 46,
-    height: 26,
+    width: 56,
+    height: 30,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -550,10 +553,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   tabLabel: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 11,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    fontFamily: fonts.semiCondensedSemiBold,
+    fontSize: 12,
+    letterSpacing: 0.2,
   },
   headerActions: {
     flexDirection: 'row',

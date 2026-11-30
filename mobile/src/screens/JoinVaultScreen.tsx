@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DEV_DEVICE_NAME, DEV_SERVER_URL } from '../devConfig';
 import Icon from '../icons';
+import LogoMark from '../LogoMark';
 import { parseEnrollmentQr } from '../lib/enrollmentQr';
 import QrScannerView from '../QrScannerView';
 import { colors, fonts, inkAlpha, spacing } from '../theme';
@@ -87,6 +88,10 @@ export default function JoinVaultScreen(props: {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {step === 'welcome' && (
           <View style={styles.welcome}>
+            <View style={styles.welcomeBrand}>
+              <LogoMark variant="compact" size={32} color={colors.ink} />
+              <Text style={styles.welcomeWordmark}>Vaultiq</Text>
+            </View>
             <Text style={styles.welcomeTitle}>Join an existing vault</Text>
             <Text style={styles.welcomeBody}>
               You'll need an enrollment token from a device already trusted on that vault, and the vault's master
@@ -212,8 +217,19 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   welcome: {
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingTop: spacing.lg,
+  },
+  welcomeBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  welcomeWordmark: {
+    fontFamily: fonts.semiCondensedBold,
+    fontSize: 18,
+    color: colors.ink,
   },
   welcomeTitle: {
     fontFamily: fonts.condensedSemiBold,
@@ -254,8 +270,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: colors.ink,
+    backgroundColor: colors.surface,
     borderRadius: 12,
   },
   scanButtonText: { flex: 1, gap: 2 },

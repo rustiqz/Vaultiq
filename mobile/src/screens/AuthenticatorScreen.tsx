@@ -316,9 +316,7 @@ const styles = StyleSheet.create({
   },
   row: {
     minHeight: 88,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: inkAlpha(0.14),
+    backgroundColor: colors.surface,
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',

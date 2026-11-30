@@ -22,9 +22,9 @@ const AUTO_LOCK_LABELS: Record<number, string> = {
   30: 'After 30 minutes',
 };
 
-export default function SettingsScreen({ navigation, onLock, themeMode, onThemeChange }: SettingsStackScreenProps<'SettingsHome'> & {
+export default function SettingsScreen({ navigation, onLock, isDarkTheme, onThemeChange }: SettingsStackScreenProps<'SettingsHome'> & {
   onLock: () => void;
-  themeMode: storage.ThemeMode;
+  isDarkTheme: boolean;
   onThemeChange: (mode: storage.ThemeMode) => void;
 }) {
   const [serverUrl, setServerUrl] = useState<string | null>(null);
@@ -196,12 +196,16 @@ export default function SettingsScreen({ navigation, onLock, themeMode, onThemeC
       <View style={styles.section}>
         <SectionLabel>Appearance</SectionLabel>
         <Card style={styles.group}>
-          <Pressable style={styles.groupRow} onPress={() => onThemeChange(themeMode === 'dark' ? 'light' : 'dark')}>
+          <Pressable
+            style={styles.groupRow}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: isDarkTheme }}
+            onPress={() => onThemeChange(isDarkTheme ? 'light' : 'dark')}>
             <View style={styles.rowText}>
               <Text style={styles.rowLabel}>Dark theme</Text>
-              <Text style={styles.mono}>{themeMode === 'dark' ? 'On' : 'Off'}</Text>
+              <Text style={styles.mono}>{isDarkTheme ? 'On' : 'Off'}</Text>
             </View>
-            <View style={[styles.toggleOff, themeMode === 'dark' && styles.toggleOn]}>
+            <View style={[styles.toggleOff, isDarkTheme && styles.toggleOn]}>
               <View style={styles.toggleThumb} />
             </View>
           </Pressable>
@@ -298,9 +302,9 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.screen,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.screen,
-    gap: spacing.lg - 4,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+    gap: spacing.lg,
   },
   error: {
     fontFamily: fonts.body,
@@ -308,7 +312,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   section: {
-    gap: spacing.sm + 2,
+    gap: spacing.md,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -328,9 +332,10 @@ const styles = StyleSheet.create({
   },
   group: {
     overflow: 'hidden',
+    backgroundColor: colors.surface,
   },
   groupRow: {
-    minHeight: 62,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -341,7 +346,7 @@ const styles = StyleSheet.create({
   },
   groupRowDivider: {
     borderTopWidth: 1,
-    borderTopColor: inkAlpha(0.1),
+    borderTopColor: inkAlpha(0.08),
   },
   rowText: {
     flex: 1,
@@ -434,16 +439,13 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 14,
     borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: colors.rust,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   revokeButtonText: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 12,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 13,
     color: colors.rust,
   },
 });

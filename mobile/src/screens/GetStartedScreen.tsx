@@ -19,15 +19,20 @@ export default function GetStartedScreen(props: {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <LogoMark variant="primary" size={72} color={colors.ink} stateColor={colors.sage} />
-        <Text style={styles.title}>Vaultiq</Text>
-        <Text style={styles.body}>Zero-knowledge, on your terms. Join a vault someone else invited you to, or start your own.</Text>
+        <View style={styles.brand}>
+          <LogoMark variant="primary" size={42} color={colors.ink} stateColor={colors.sage} />
+          <Text style={styles.wordmark}>Vaultiq</Text>
+        </View>
+        <View style={styles.intro}>
+          <Text style={styles.title}>Your vault, your way</Text>
+          <Text style={styles.body}>Keep your private information close. Join an existing vault or create your own.</Text>
+        </View>
       </View>
       <View style={styles.footer}>
-        <Button title="I have an invite" onPress={props.onJoin} />
-        <Button title="Create a new vault" variant="outline" onPress={props.onCreate} />
-        <Button title="Use without a server" variant="outline" onPress={props.onCreateLocal} />
-        <Button title="Restore from backup" variant="outline" onPress={props.onRestore} />
+        <Button title="Join with invite" onPress={props.onJoin} />
+        <Button title="Create a vault" variant="outline" onPress={props.onCreate} />
+        <Button title="Create a local vault" variant="text" onPress={props.onCreateLocal} />
+        <Button title="Restore a backup" variant="text" onPress={props.onRestore} />
       </View>
     </SafeAreaView>
   );
@@ -41,14 +46,28 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+  },
+  wordmark: {
+    fontFamily: fonts.semiCondensedBold,
+    fontSize: 20,
+    color: colors.ink,
+  },
+  intro: {
+    gap: spacing.sm + 4,
   },
   title: {
     fontFamily: fonts.condensedSemiBold,
-    fontSize: 34,
+    fontSize: 38,
+    lineHeight: 42,
     color: colors.ink,
   },
   body: {
@@ -56,11 +75,10 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 22,
     color: colors.ink,
-    textAlign: 'center',
     maxWidth: 320,
   },
   footer: {
     padding: spacing.lg,
-    gap: spacing.sm + 2,
+    gap: spacing.xs,
   },
 });

@@ -270,22 +270,19 @@ const styles = StyleSheet.create({
   },
   revealButton: {
     width: 104,
-    height: 50,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    minHeight: 54,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   revealButtonText: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 13,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 14,
     color: colors.ink,
   },
   autofillButton: {
-    height: 50,
+    minHeight: 54,
     borderRadius: 12,
     backgroundColor: colors.ink,
     flexDirection: 'row',
@@ -295,9 +292,7 @@ const styles = StyleSheet.create({
   },
   autofillButtonText: {
     fontFamily: fonts.semiCondensedBold,
-    fontSize: 13,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontSize: 14,
     color: colors.onInk,
   },
   noHistoryRow: {
@@ -367,8 +362,6 @@ const styles = StyleSheet.create({
   copyCodeText: {
     fontFamily: fonts.semiCondensedBold,
     fontSize: 14,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
     color: colors.onInk,
   },
   timestamps: {
