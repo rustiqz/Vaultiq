@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import Icon from '../icons';
 import LogoMark from '../LogoMark';
-import { colors, fonts, spacing } from '../theme';
+import { colors, fonts, spacing, useThemePalette } from '../theme';
 import { Button, SecretField } from '../ui';
 
 export default function UnlockScreen(props: {
@@ -15,34 +15,35 @@ export default function UnlockScreen(props: {
   onBiometric: () => void;
 }) {
   const [password, setPassword] = useState('');
+  const palette = useThemePalette();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: palette.background }]}>
       {props.error !== null && (
-        <View style={styles.errorBanner}>
-          <Icon name="alertTriangle" size={16} color={colors.rust} />
-          <Text style={styles.errorBannerText}>Unable to unlock vault</Text>
+        <View style={[styles.errorBanner, { backgroundColor: palette.surface, borderLeftColor: palette.rust }]}>
+          <Icon name="alertTriangle" size={16} color={palette.rust} />
+          <Text style={[styles.errorBannerText, { color: palette.rust }]}>Unable to unlock vault</Text>
         </View>
       )}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.brand}>
-          <LogoMark variant="locked" size={44} color={colors.ink} stateColor={colors.sage} />
+          <LogoMark variant="locked" size={44} color={palette.ink} stateColor={palette.sage} />
           <View style={styles.brandText}>
-            <Text style={styles.brandTitle}>Vaultiq</Text>
+            <Text style={[styles.brandTitle, { color: palette.ink }]}>Vaultiq</Text>
           </View>
         </View>
         <View style={styles.intro}>
-          <Text style={styles.unlockTitle}>Unlock your vault</Text>
-          <Text style={styles.brandSubtitle} numberOfLines={1}>{props.deviceName ?? 'This device'}</Text>
+          <Text style={[styles.unlockTitle, { color: palette.ink }]}>Unlock your vault</Text>
+          <Text style={[styles.brandSubtitle, { color: palette.ink }]} numberOfLines={1}>{props.deviceName ?? 'This device'}</Text>
         </View>
         <SecretField label="Master password" value={password} onChangeText={setPassword} />
         <Button title={props.busy ? 'Unlocking…' : 'Unlock vault'} disabled={props.busy} onPress={() => props.onSubmit(password)} />
         {props.biometricEnabled && (
           <Button title="Use fingerprint" variant="outline" disabled={props.busy} onPress={props.onBiometric} />
         )}
-        <View style={styles.infoBox}>
-          <Icon name="info" size={17} color={colors.ink} />
-          <Text style={styles.infoBoxText}>Zero-knowledge vault — no password recovery is possible.</Text>
+        <View style={[styles.infoBox, { backgroundColor: palette.surface, borderLeftColor: palette.sage }]}>
+          <Icon name="info" size={17} color={palette.ink} />
+          <Text style={[styles.infoBoxText, { color: palette.ink }]}>Zero-knowledge vault — no password recovery is possible.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

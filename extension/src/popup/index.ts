@@ -51,6 +51,17 @@ const STRENGTH_LABEL: Record<StrengthLevel, string> = {
   excellent: "Excellent",
 };
 
+function strengthMeter(level: StrengthLevel, bits: number): HTMLElement {
+  return el("div", { className: `strength-meter level-${level}`, ariaLabel: `Password strength: ${STRENGTH_LABEL[level]}` }, [
+    el("div", { className: "strength-heading" }, [
+      el("span", { textContent: "Password strength" }),
+      el("strong", { textContent: STRENGTH_LABEL[level] }),
+    ]),
+    el("div", { className: "strength-track", ariaHidden: "true" }, [el("span", { className: "strength-fill" })]),
+    el("small", { className: "strength-bits", textContent: `About ${String(bits)} bits of entropy` }),
+  ]);
+}
+
 const app = document.querySelector<HTMLElement>("#app");
 if (!app) throw new Error("popup root missing");
 const root = app;
@@ -766,7 +777,7 @@ function generatorPanel(): HTMLElement {
   const typeKeys = ["lowercase", "uppercase", "digits", "symbols"] as const;
 
   const output = el("div", { className: "gen-output", textContent: "—" });
-  const meter = el("div", { className: "meter gen-meter" });
+  const meter = el("div", { className: "strength-slot gen-meter" });
   const note = el("p", { className: "muted gen-note" });
 
   const regenerate = el(
@@ -797,8 +808,10 @@ function generatorPanel(): HTMLElement {
         current = made.passphrase;
         output.textContent = current;
         // The entropy of how it was drawn, not a score of the text.
-        meter.className = "meter gen-meter";
-        meter.textContent = `~${String(made.bits)} bits · ${String(state.passphrase.words)} words`;
+        meter.replaceChildren(el("div", { className: "strength-summary" }, [
+          el("strong", { textContent: `${String(state.passphrase.words)} word passphrase` }),
+          el("span", { textContent: `About ${String(made.bits)} bits of entropy` }),
+        ]));
         return;
       }
 
@@ -809,8 +822,7 @@ function generatorPanel(): HTMLElement {
 
       const rated = unwrap(await send({ kind: "checkStrength", password: current }));
       if (rated.kind !== "checkStrength" || mine !== latest) return;
-      meter.className = `meter gen-meter level-${rated.strength.level}`;
-      meter.textContent = `${STRENGTH_LABEL[rated.strength.level]} · ~${String(rated.strength.bits)} bits`;
+      meter.replaceChildren(strengthMeter(rated.strength.level, rated.strength.bits));
     } catch (error) {
       showError(error instanceof Error ? error.message : "Failed.");
     }
@@ -1225,21 +1237,21 @@ function itemForm(
 
     // Scored in the background as you type, so the popup never loads the
     // crypto module and every client agrees on the number.
-    const meter = el("div", { className: "meter muted" });
+    const meter = el("div", { className: "strength-slot", hidden: true });
     let pending = 0;
     const rescore = (): void => {
       const value = password.value;
       const token = ++pending;
       if (!value) {
-        meter.textContent = "";
-        meter.className = "meter muted";
+        meter.replaceChildren();
+        meter.hidden = true;
         return;
       }
       void send({ kind: "checkStrength", password: value }).then((response) => {
         if (token !== pending || !response.ok || response.kind !== "checkStrength") return;
         const { level, bits } = response.strength;
-        meter.textContent = `${STRENGTH_LABEL[level]} · ~${String(bits)} bits`;
-        meter.className = `meter level-${level}`;
+        meter.replaceChildren(strengthMeter(level, bits));
+        meter.hidden = false;
       });
     };
     password.addEventListener("input", rescore);
@@ -1843,9 +1855,8 @@ function detailField(
 }
 
 function detailForItem(item: DecryptedItem, currentSite: string | null, isForSite: boolean): HTMLElement {
-  const edit = el("button", { className: "quiet-button", type: "button" }, [
-    icon("edit", { size: 15 }),
-    "Edit",
+  const edit = el("button", { className: "detail-action heading-action", type: "button", title: "Edit item", ariaLabel: `Edit ${itemTitle(item)}` }, [
+    icon("edit", { size: 18 }),
   ]);
   edit.addEventListener("click", () => {
     selectedId = item.id;
@@ -1853,9 +1864,8 @@ function detailForItem(item: DecryptedItem, currentSite: string | null, isForSit
     void renderUnlocked();
   });
 
-  const del = el("button", { className: "quiet-button danger", type: "button" }, [
-    icon("trash", { size: 15 }),
-    "Delete",
+  const del = el("button", { className: "detail-action heading-action danger", type: "button", title: "Move to trash", ariaLabel: `Move ${itemTitle(item)} to trash` }, [
+    icon("trash", { size: 18 }),
   ]);
   del.addEventListener("click", () => {
     if (!confirm("Move to trash? You can restore it from Trash later.")) return;
@@ -1871,9 +1881,7 @@ function detailForItem(item: DecryptedItem, currentSite: string | null, isForSit
 
   const fields = el("div", { className: "detail-card" });
   if (item.type === "login") {
-    const meter = el("div", { className: `meter level-${item.strength.level}` }, [
-      `${STRENGTH_LABEL[item.strength.level]} · ~${String(item.strength.bits)} bits`,
-    ]);
+    const meter = strengthMeter(item.strength.level, item.strength.bits);
     fields.append(
       detailField(item, "Username", item.username),
       detailField(item, "Password", item.password, { masked: true }),
@@ -2318,7 +2326,6 @@ async function renderUnlocked(): Promise<void> {
         el("strong", { textContent: itemTitle(item) }),
         el("small", { textContent: itemSummary(item) }),
       ]),
-      icon("chevronRight", { size: 15 }),
     ]);
     row.addEventListener("click", () => {
       selectedId = item.id;
