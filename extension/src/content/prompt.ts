@@ -68,7 +68,7 @@ const SHEET = `${SKIN}
   input, textarea {
     display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
     font: 13px/1.4 ${FONT}; padding: 9px 11px; border-radius: 11px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border: 1px solid var(--line); background: #FFFDF9; color: var(--ink);
   }
   input:focus, textarea:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
   textarea { resize: vertical; min-height: 44px; }
@@ -77,11 +77,11 @@ const SHEET = `${SKIN}
     all: unset; flex: 1; text-align: center; box-sizing: border-box;
     padding: 10px 12px; border-radius: 12px; cursor: pointer;
     font: 650 13px/1.2 ${FONT}; color: var(--ink);
-    border: 1px solid transparent; background: #F3E8CC;
+    border: 1px solid transparent; background: var(--hover);
   }
-  button:hover { background: var(--hover); }
-  button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  button.primary:hover { background: #523626; }
+  button:hover { background: #E9E4DB; }
+  button.primary { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  button.primary:hover { background: #604739; }
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 `;
 

@@ -83,9 +83,9 @@ export async function refreshToolbar(): Promise<void> {
     shownState = state;
 
     await browser.action.setBadgeText(tab?.id === undefined ? { text: view.badge } : { text: view.badge, tabId: tab.id });
-    await browser.action.setBadgeBackgroundColor({ color: saveWaiting ? "#B7791F" : "#674636" });
+    await browser.action.setBadgeBackgroundColor({ color: saveWaiting ? "#A97737" : "#765B4C" });
     // Not in every browser version; the default text colour is readable anyway.
-    await browser.action.setBadgeTextColor?.({ color: "#FFF8E8" });
+    await browser.action.setBadgeTextColor?.({ color: "#FFFAF3" });
   } catch {
     // See above.
   }

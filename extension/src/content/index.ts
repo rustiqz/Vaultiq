@@ -174,6 +174,12 @@ async function fillActiveLogin(id: string): Promise<boolean> {
 }
 
 browser.runtime.onMessage.addListener((message: unknown) => {
+  // The popup's color theme follows the preference web pages receive, which
+  // Firefox and Zen can report differently to the popup itself. One word, no
+  // page data.
+  if (typeof message === "object" && message !== null && "kind" in message && message.kind === "vaultiqColorScheme") {
+    return Promise.resolve({ scheme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" });
+  }
   if (
     typeof message !== "object" ||
     message === null ||

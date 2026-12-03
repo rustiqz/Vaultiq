@@ -66,6 +66,94 @@ const app = document.querySelector<HTMLElement>("#app");
 if (!app) throw new Error("popup root missing");
 const root = app;
 
+type Appearance = "auto" | "light" | "dark";
+const APPEARANCE_KEY = "vaultiq:appearance";
+let appearance: Appearance = "auto";
+const browserScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function setAutomaticScheme(scheme: "light" | "dark"): void {
+  if (appearance === "auto") document.documentElement.dataset.theme = scheme;
+}
+
+/**
+ * The last color scheme a web page or the full tab reported. Firefox draws the
+ * toolbar popup in a browser panel that follows the browser's own theme, not
+ * the preference web content receives; in Zen the two can differ, and the
+ * background page sees the panel's answer too. So the popup asks the active
+ * page, and when no page can answer (a tab opened before the extension was
+ * installed has no content script; browser pages never do), it uses the last
+ * answer it got, or the one the full tab saved when it last opened. Not
+ * secret: one of two words.
+ */
+const PAGE_SCHEME_KEY = "vaultiq:pageScheme";
+const isFullTab = new URLSearchParams(location.search).has("tab");
+
+function isScheme(value: unknown): value is "light" | "dark" {
+  return value === "light" || value === "dark";
+}
+
+function rememberPageScheme(scheme: "light" | "dark"): void {
+  void browser.storage.local.set({ [PAGE_SCHEME_KEY]: scheme }).catch(() => {});
+}
+
+async function activePageScheme(): Promise<"light" | "dark" | undefined> {
+  try {
+    const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+    if (tab?.id === undefined) return undefined;
+    const response = (await browser.tabs.sendMessage(tab.id, { kind: "vaultiqColorScheme" }, { frameId: 0 })) as
+      | { scheme?: unknown }
+      | undefined;
+    return isScheme(response?.scheme) ? response.scheme : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function refreshAutomaticScheme(): Promise<void> {
+  if (appearance !== "auto") return;
+  const own = browserScheme.matches ? "dark" : "light";
+  if (isFullTab) {
+    // The full tab receives the web-content preference directly.
+    setAutomaticScheme(own);
+    rememberPageScheme(own);
+    return;
+  }
+  const fromPage = await activePageScheme();
+  if (fromPage) {
+    setAutomaticScheme(fromPage);
+    rememberPageScheme(fromPage);
+    return;
+  }
+  try {
+    const stored: unknown = (await browser.storage.local.get(PAGE_SCHEME_KEY))[PAGE_SCHEME_KEY];
+    if (isScheme(stored)) {
+      setAutomaticScheme(stored);
+      return;
+    }
+  } catch {
+    // Fall through to the popup's own preference.
+  }
+  setAutomaticScheme(own);
+}
+
+function applyAppearance(value: unknown): void {
+  appearance = value === "light" || value === "dark" ? value : "auto";
+  if (appearance === "auto") void refreshAutomaticScheme();
+  else document.documentElement.dataset.theme = appearance;
+}
+
+browserScheme.addEventListener("change", () => { void refreshAutomaticScheme(); });
+const appearanceReady = browser.storage.local.get(APPEARANCE_KEY)
+  .then((stored) => applyAppearance(stored[APPEARANCE_KEY]))
+  .catch(() => {});
+browser.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && APPEARANCE_KEY in changes) {
+    applyAppearance(changes[APPEARANCE_KEY]?.newValue);
+    const choice = document.querySelector<HTMLSelectElement>(".appearance-select");
+    if (choice) choice.value = appearance;
+  }
+});
+
 type UnlockedScreen = "vault" | "new" | "edit" | "generator" | "trash" | "options";
 
 /**
@@ -353,6 +441,32 @@ function aboutCard(): HTMLElement {
         el("span", { className: "mono", textContent: browser.runtime.getManifest().version }),
       ]),
     ]),
+  ]);
+}
+
+function appearanceCard(): HTMLElement {
+  const choice = el("select", { className: "appearance-select", ariaLabel: "Appearance" }, [
+    el("option", { value: "auto", textContent: "Automatic" }),
+    el("option", { value: "light", textContent: "Light" }),
+    el("option", { value: "dark", textContent: "Dark" }),
+  ]);
+  choice.value = appearance;
+  void appearanceReady.then(() => { choice.value = appearance; });
+  choice.addEventListener("change", () => {
+    const previous = appearance;
+    applyAppearance(choice.value);
+    void browser.storage.local.set({ [APPEARANCE_KEY]: appearance }).catch((error: unknown) => {
+      applyAppearance(previous);
+      choice.value = previous;
+      showError(error instanceof Error ? error.message : "Could not save appearance.");
+    });
+  });
+  return card("Appearance", [
+    settingRow(
+      "Color theme",
+      "Automatic follows the color scheme websites receive, so the popup and full tab match.",
+      choice,
+    ),
   ]);
 }
 
@@ -649,7 +763,7 @@ const OPTIONS_SECTIONS: { id: OptionsSection; label: string; blurb: string }[] =
 function optionsCards(section: OptionsSection): HTMLElement[] {
   switch (section) {
     case "security":
-      return [unlockingCard(), quickUnlockCard(), masterPasswordCard(), aboutCard()];
+      return [appearanceCard(), unlockingCard(), quickUnlockCard(), masterPasswordCard(), aboutCard()];
     case "devices":
       return [deviceCard(), card(undefined, [el("div", { className: "card-body" }, [syncPanel(showError)])])];
     case "data":

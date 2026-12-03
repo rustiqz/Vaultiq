@@ -3,7 +3,7 @@
 // They are drawn inside pages the extension does not control, so their look is
 // fixed rather than inherited: a page's colours, and whether the OS is in dark
 // mode, must not decide whether the text is readable or the buttons are
-// visible. The surface is always the brand's cream with brown ink and a clear
+// visible. The surface is always the brand's cream with dark ink and a clear
 // edge, so it reads on a white page and on a black one.
 //
 // A system font stack, not the extension's bundled fonts. Shipping fonts into
@@ -24,8 +24,9 @@ export const SKIN = `
   :host { all: initial; }
   * { box-sizing: border-box; }
   .card {
-    --paper: #FFF8E8; --ink: #674636; --muted: #7E5E4D;
-    --line: rgba(103,70,54,.22); --hover: #F3E8CC; --sage: #E6EAD6;
+    --paper: #FBF8F2; --ink: #332E2B; --muted: #655D57;
+    --accent: #765B4C; --line: rgba(51,46,43,.22);
+    --hover: #F1EBE2; --selected: #E9E4DB;
     font: 13px/1.4 ${FONT};
     color: var(--ink); background: var(--paper);
     border: 1px solid var(--line); border-radius: 16px;

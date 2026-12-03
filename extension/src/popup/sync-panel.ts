@@ -246,7 +246,7 @@ function connected(panel: HTMLElement, sync: SyncSummary, fail: Fail): HTMLEleme
             width: 220,
             margin: 2,
             errorCorrectionLevel: 'M',
-            color: { dark: '#674636', light: '#FFF8E8' },
+            color: { dark: '#765B4C', light: '#FBF8F2' },
           });
           token.textContent = `Token (15 min): ${response.token}`;
           invite.hidden = false;
