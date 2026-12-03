@@ -12,7 +12,7 @@
 //
 // The ground is transparent so the mark sits on the toolbar as it is. A dark
 // brown mark vanishes on a dark toolbar, so each shape is drawn twice: a thin
-// cream outline underneath, the brown mark on top. Colour alone is not enough
+// cream outline underneath, the soft brown mark on top. Colour alone is not enough
 // for the dot either (about one man in twelve cannot tell red from green), so
 // the larger sizes carry a shape inside it: a padlock when locked, a tick when
 // unlocked, nothing when there is no vault yet.
@@ -23,9 +23,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const INK = "#674636";
-const CREAM = "#FFF8E8";
-const DOT = { none: "#8C8680", locked: "#A63D22", unlocked: "#3F7D3A" };
+const INK = "#765B4C";
+const CREAM = "#FBF8F2";
+const DOT = { none: "#8C8680", locked: "#A44B3C", unlocked: "#526D57" };
 const SIZES = [16, 32, 48, 128];
 
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "icons");

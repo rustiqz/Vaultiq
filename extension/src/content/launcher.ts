@@ -139,10 +139,10 @@ export function showLauncher(anchor: HTMLInputElement, open: () => void): void {
     button {
       all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
       width: ${String(SIZE)}px; height: ${String(SIZE)}px; border-radius: 6px; cursor: pointer;
-      color: #674636; background: #FFF8E8; border: 1px solid rgba(103,70,54,.35);
+      color: #765B4C; background: #FBF8F2; border: 1px solid rgba(51,46,43,.35);
     }
-    button:hover, button:focus-visible { background: #F3E8CC; }
-    button:focus-visible { outline: 2px solid #674636; outline-offset: 1px; }
+    button:hover, button:focus-visible { background: #F1EBE2; }
+    button:focus-visible { outline: 2px solid #765B4C; outline-offset: 1px; }
     svg { width: 14px; height: 14px; }
   `;
 

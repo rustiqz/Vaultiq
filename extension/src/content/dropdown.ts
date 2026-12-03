@@ -119,7 +119,7 @@ export function showDropdown(
     .avatar {
       flex: none; width: 32px; height: 32px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      background: #fff; border: 1px solid var(--line); font: 700 13px/1 ${FONT};
+      background: #FFFDF9; border: 1px solid var(--line); font: 700 13px/1 ${FONT};
     }
     .text { min-width: 0; flex: 1; }
     .label { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -130,8 +130,8 @@ export function showDropdown(
     }
     button:hover .fill, button:focus-visible .fill { opacity: 1; }
     li.emphasis { margin: 2px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-    li.emphasis button { background: var(--sage); }
-    li.emphasis button:hover, li.emphasis button:focus-visible { background: #DADFC4; }
+    li.emphasis button { background: var(--selected); }
+    li.emphasis button:hover, li.emphasis button:focus-visible { background: #DDD5C9; }
     li.emphasis .avatar { background: var(--ink); color: var(--paper); border-color: var(--ink); }
     li.emphasis .detail {
       font-family: ${MONO}; color: var(--ink); white-space: normal; overflow-wrap: anywhere;
