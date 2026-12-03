@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LogoMark from '../LogoMark';
-import { colors, fonts, spacing } from '../theme';
+import { colors, fonts, spacing, useThemePalette } from '../theme';
 import { Button } from '../ui';
 
 /**
@@ -16,16 +16,17 @@ export default function GetStartedScreen(props: {
   onCreateLocal: () => void;
   onRestore: () => void;
 }) {
+  const palette = useThemePalette();
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: palette.background }]}>
       <View style={styles.content}>
         <View style={styles.brand}>
-          <LogoMark variant="primary" size={42} color={colors.ink} stateColor={colors.sage} />
-          <Text style={styles.wordmark}>Vaultiq</Text>
+          <LogoMark variant="primary" size={42} color={palette.ink} stateColor={palette.sage} />
+          <Text style={[styles.wordmark, { color: palette.ink }]}>Vaultiq</Text>
         </View>
         <View style={styles.intro}>
-          <Text style={styles.title}>Your vault, your way</Text>
-          <Text style={styles.body}>Keep your private information close. Join an existing vault or create your own.</Text>
+          <Text style={[styles.title, { color: palette.ink }]}>Your vault, your way</Text>
+          <Text style={[styles.body, { color: palette.ink }]}>Keep your private information close. Join an existing vault or create your own.</Text>
         </View>
       </View>
       <View style={styles.footer}>

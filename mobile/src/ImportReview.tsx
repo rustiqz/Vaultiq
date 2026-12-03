@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   skippedText: { flex: 1 },
   skippedLabel: { fontFamily: fonts.body, fontSize: 14.5, color: colors.ink },
-  skippedReason: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: inkAlpha(0.6) },
+  skippedReason: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.ink },
   fixPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: radii.pill, borderWidth: 1.5, borderColor: colors.ink },
   fixText: { fontFamily: fonts.semiCondensedSemiBold, fontSize: 13, color: colors.ink },
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Icon from './icons';
-import { colors, fonts, inkAlpha, radii, spacing } from './theme';
+import { colors, fonts, inkAlpha, radii, spacing, useThemePalette } from './theme';
 
 function Field(props: {
   label: string;
@@ -22,14 +22,15 @@ function Field(props: {
   optional?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const palette = useThemePalette();
   return (
     <View style={styles.field}>
       <View style={styles.fieldLabelRow}>
-        <Text style={styles.label}>{props.label}</Text>
-        {props.optional === true && <Text style={styles.optional}>Optional</Text>}
+        <Text style={[styles.label, { color: palette.ink }]}>{props.label}</Text>
+        {props.optional === true && <Text style={[styles.optional, { color: palette.ink }]}>Optional</Text>}
       </View>
       <TextInput
-        style={[styles.input, focused && styles.inputFocused, props.multiline === true && styles.inputMultiline, props.error !== undefined && styles.inputError]}
+        style={[styles.input, { backgroundColor: palette.surface, color: palette.ink }, focused && [styles.inputFocused, { borderColor: palette.ink }], props.multiline === true && styles.inputMultiline, props.error !== undefined && [styles.inputError, { borderColor: palette.rust }]]}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         autoCapitalize={props.autoCapitalize ?? 'sentences'}
@@ -37,12 +38,12 @@ function Field(props: {
         keyboardType={props.keyboardType}
         multiline={props.multiline}
         placeholder={props.placeholder}
-        placeholderTextColor={inkAlpha(0.45)}
+        placeholderTextColor={palette.ink}
         value={props.value}
         onChangeText={props.onChangeText}
       />
-      {props.error !== undefined && <Text style={styles.fieldError}>{props.error}</Text>}
-      {props.error === undefined && props.hint !== undefined && <Text style={styles.hint}>{props.hint}</Text>}
+      {props.error !== undefined && <Text style={[styles.fieldError, { color: palette.rust }]}>{props.error}</Text>}
+      {props.error === undefined && props.hint !== undefined && <Text style={[styles.hint, { color: palette.ink }]}>{props.hint}</Text>}
     </View>
   );
 }
@@ -63,17 +64,18 @@ function SecretField(props: {
 }) {
   const [revealed, setRevealed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const palette = useThemePalette();
   const { copied, markCopied } = useCopiedFeedback();
   const editable = props.editable ?? props.onChangeText !== undefined;
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{props.label}</Text>
-      <View style={[styles.secretBox, focused && styles.inputFocused]}>
+      <Text style={[styles.label, { color: palette.ink }]}>{props.label}</Text>
+      <View style={[styles.secretBox, { backgroundColor: palette.surface }, focused && [styles.inputFocused, { borderColor: palette.ink }]]}>
         {copied ? (
-          <Text style={[styles.secretInput, styles.copiedValue]}>Copied</Text>
+          <Text style={[styles.secretInput, styles.copiedValue, { color: palette.ink }]}>Copied</Text>
         ) : editable ? (
           <TextInput
-            style={styles.secretInput}
+            style={[styles.secretInput, { color: palette.ink }]}
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry={!revealed}
@@ -83,17 +85,17 @@ function SecretField(props: {
             onBlur={() => setFocused(false)}
           />
         ) : (
-          <Text style={styles.secretInput} numberOfLines={1}>
+          <Text style={[styles.secretInput, { color: palette.ink }]} numberOfLines={1}>
             {revealed ? props.value : '•'.repeat(Math.min(props.value.length, 14))}
           </Text>
         )}
-        <Pressable style={({ pressed }) => [styles.secretAction, pressed && styles.pressed]} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
+        <Pressable style={({ pressed }) => [styles.secretAction, { borderLeftColor: palette.ink }, pressed && styles.pressed]} onPress={() => setRevealed(r => !r)} accessibilityRole="button" accessibilityLabel={`${revealed ? 'Hide' : 'Show'} ${props.label}`}>
           {/* No separate closed-eye glyph in the design -- the toggle reuses this one. */}
-          <Icon name="reveal" size={19} color={colors.ink} />
+          <Icon name="reveal" size={19} color={palette.ink} />
         </Pressable>
         {props.onCopy !== undefined && (
           <Pressable
-            style={({ pressed }) => [styles.secretAction, styles.secretActionFilled, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.secretAction, styles.secretActionFilled, { backgroundColor: palette.ink }, pressed && styles.pressed]}
             accessibilityRole="button"
             accessibilityLabel={`Copy ${props.label}`}
             onPress={() => {
@@ -101,11 +103,11 @@ function SecretField(props: {
               markCopied();
             }}
           >
-            <Icon name="copy" size={18} color={colors.onInk} />
+            <Icon name="copy" size={18} color={palette.onInk} />
           </Pressable>
         )}
       </View>
-      {props.hint !== undefined && <Text style={styles.hint}>{props.hint}</Text>}
+      {props.hint !== undefined && <Text style={[styles.hint, { color: palette.ink }]}>{props.hint}</Text>}
     </View>
   );
 }
@@ -113,11 +115,13 @@ function SecretField(props: {
 function Button(props: { title: string; onPress: () => void; disabled?: boolean; variant?: 'solid' | 'outline' | 'text'; flex?: boolean }) {
   const outline = props.variant === 'outline';
   const textOnly = props.variant === 'text';
+  const palette = useThemePalette();
   return (
     <Pressable
       style={({ pressed }) => [
         styles.button,
         textOnly ? styles.buttonTertiary : outline ? styles.buttonOutline : styles.buttonSolid,
+        !textOnly && { backgroundColor: outline ? palette.surface : palette.ink },
         props.disabled === true && styles.buttonDisabled,
         props.flex === true && styles.buttonFlex,
         pressed && styles.pressed,
@@ -127,7 +131,7 @@ function Button(props: { title: string; onPress: () => void; disabled?: boolean;
       accessibilityRole="button"
     >
       <Text
-        style={[styles.buttonText, outline || textOnly ? styles.buttonTextOutline : styles.buttonTextSolid]}
+        style={[styles.buttonText, outline || textOnly ? styles.buttonTextOutline : styles.buttonTextSolid, { color: outline || textOnly ? palette.ink : palette.onInk }]}
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
@@ -139,23 +143,25 @@ function Button(props: { title: string; onPress: () => void; disabled?: boolean;
 }
 
 function Chip(props: { label: string; icon?: Parameters<typeof Icon>[0]['name']; onPress: () => void }) {
+  const palette = useThemePalette();
   return (
-    <Pressable style={({ pressed }) => [styles.chip, pressed && styles.pressed]} onPress={props.onPress} accessibilityRole="button">
-      {props.icon !== undefined && <Icon name={props.icon} size={14} color={colors.ink} strokeWidth={2.2} />}
-      <Text style={styles.chipText}>{props.label}</Text>
+    <Pressable style={({ pressed }) => [styles.chip, { backgroundColor: palette.surface }, pressed && styles.pressed]} onPress={props.onPress} accessibilityRole="button">
+      {props.icon !== undefined && <Icon name={props.icon} size={14} color={palette.ink} strokeWidth={2.2} />}
+      <Text style={[styles.chipText, { color: palette.ink }]}>{props.label}</Text>
     </Pressable>
   );
 }
 
 function SearchBar(props: { value: string; onChangeText: (text: string) => void; placeholder: string }) {
   const [focused, setFocused] = useState(false);
+  const palette = useThemePalette();
   return (
-    <View style={[styles.searchBar, focused && styles.searchBarFocused]}>
-      <Icon name="search" size={18} color={colors.ink} />
+    <View style={[styles.searchBar, { backgroundColor: palette.surface }, focused && [styles.searchBarFocused, { borderColor: palette.ink }]]}>
+      <Icon name="search" size={18} color={palette.ink} />
       <TextInput
-        style={styles.searchInput}
+        style={[styles.searchInput, { color: palette.ink }]}
         placeholder={props.placeholder}
-        placeholderTextColor={inkAlpha(0.55)}
+        placeholderTextColor={palette.ink}
         value={props.value}
         onChangeText={props.onChangeText}
         onFocus={() => setFocused(true)}

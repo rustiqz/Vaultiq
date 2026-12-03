@@ -1,4 +1,4 @@
-import { DynamicColorIOS, Platform, PlatformColor, type ColorValue } from 'react-native';
+import { DynamicColorIOS, Platform, PlatformColor, useColorScheme, type ColorValue } from 'react-native';
 
 /**
  * Vaultiq mobile redesign v2 palette/type system -- see docs/STATUS.md.
@@ -33,6 +33,11 @@ export const darkColors = {
   amber: '#E0AE62',
   rust: '#E17B60',
 } as const;
+
+/** Use concrete colors for text and controls that must repaint when the mode changes. */
+export function useThemePalette() {
+  return useColorScheme() === 'dark' ? darkColors : lightColors;
+}
 
 /** Fixed production colors for branded art that should not follow UI mode. */
 export const brandColors = {

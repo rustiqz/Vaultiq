@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
   rowCaption: {
     fontFamily: fonts.body,
     fontSize: 11.5,
-    color: inkAlpha(0.6),
+    color: colors.ink,
   },
   replaceRow: {
     flexDirection: 'row',
