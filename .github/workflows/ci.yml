@@ -259,8 +259,16 @@ jobs:
         run: pnpm run test
 
   server-image:
-    name: server · docker build
-    runs-on: ubuntu-latest
+    name: server · docker build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -681,16 +689,24 @@ jobs:
           path: assets/*
           if-no-files-found: error
 
-  server-release:
-    # Pushes the version tag only. `latest` moves in `promote-latest`, after
-    # the release exists, so it never points at a release that failed to
-    # publish. Built from the version commit for the same reason as the
-    # extension: the server reports its own version at boot.
-    name: Push server image
+  server-image-build:
+    # Build each architecture on native hardware. QEMU has crashed during
+    # pnpm install on arm64 and left the release waiting for its timeout.
+    name: Build server image (${{ matrix.arch }})
     needs: release
     if: needs.release.outputs.released == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -699,8 +715,6 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.sha }}
           persist-credentials: false
-
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -723,15 +737,48 @@ jobs:
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./server
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ matrix.platform }}
           push: true
-          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}
+          tags: ${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}-${{ matrix.arch }}
           # Links the package to this repository on GHCR.
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ needs.release.outputs.sha }}
             org.opencontainers.image.version=${{ steps.image.outputs.tag }}
             org.opencontainers.image.licenses=AGPL-3.0-only
+
+  server-release:
+    # Publish the version tag only after both native builds succeed. `latest`
+    # still moves in `promote-latest`, after the release exists.
+    name: Push server image
+    needs: [release, server-image-build]
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Combine architecture images
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vaultiq-server"
+          tag="${VERSION#v}"
+          docker buildx imagetools create \
+            --tag "${image}:${tag}" \
+            "${image}:${tag}-amd64" \
+            "${image}:${tag}-arm64"
+          docker buildx imagetools inspect "${image}:${tag}"
 
   android-release:
     # The only job that touches the signing key. `environment: release` is what
