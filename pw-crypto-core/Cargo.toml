@@ -36,9 +36,9 @@ sha1 = { version = "=0.11.0", default-features = false }
 # secret in. Decoding only; no dependencies of its own.
 data-encoding = { version = "=2.11.1", default-features = false, features = ["alloc"] }
 # CSPRNG: OsRng only, for salts, nonces and the vault key.
-rand = "=0.10.3"
+rand = "=0.10.4"
 # Scrubs key material from memory on drop.
-zeroize = { version = "=1.9.1", features = ["derive"] }
+zeroize = { version = "=1.9.2", features = ["derive"] }
 # Constant-time comparison of secret-derived values.
 subtle = "=2.6.1"
 # Serialization of encrypted records (never of secret key types).
