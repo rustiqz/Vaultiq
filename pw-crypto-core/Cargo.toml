@@ -42,7 +42,7 @@ zeroize = { version = "=1.9.2", features = ["derive"] }
 # Constant-time comparison of secret-derived values.
 subtle = "=2.6.1"
 # Serialization of encrypted records (never of secret key types).
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 # Transport encoding for ciphertext/nonce across the WASM and FFI boundaries.
 base64 = "=0.23.1"
 # Error enum derivation.
@@ -69,7 +69,7 @@ uniffi = { version = "=0.32.2", optional = true }
 # JS-boundary test in tests/wasm.rs runs in a browser.
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 proptest = "=1.12.0"
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 
 [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 wasm-bindgen-test = "=0.3.77"
