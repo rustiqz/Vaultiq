@@ -22,7 +22,7 @@ argon2 = "=0.5.3"
 chacha20poly1305 = { version = "=0.11.0", features = ["zeroize"] }
 # HKDF + SHA-256: domain-separated derivation of auth / stretched keys.
 hkdf = "=0.13.0"
-sha2 = "=0.11.1"
+sha2 = "=0.11.3"
 # HMAC for RFC 6238 one-time passwords. Already in the tree as hkdf's own
 # dependency; named here because this crate now calls it directly.
 hmac = "=0.13.0"
@@ -36,7 +36,7 @@ sha1 = { version = "=0.11.0", default-features = false }
 # secret in. Decoding only; no dependencies of its own.
 data-encoding = { version = "=2.11.1", default-features = false, features = ["alloc"] }
 # CSPRNG: OsRng only, for salts, nonces and the vault key.
-rand = "=0.10.4"
+rand = "=0.10.5"
 # Scrubs key material from memory on drop.
 zeroize = { version = "=1.9.2", features = ["derive"] }
 # Constant-time comparison of secret-derived values.
@@ -46,14 +46,14 @@ serde = { version = "=1.0.230", features = ["derive"] }
 # Transport encoding for ciphertext/nonce across the WASM and FFI boundaries.
 base64 = "=0.23.1"
 # Error enum derivation.
-thiserror = "=2.0.21"
+thiserror = "=2.0.24"
 # Feature-gated: thin JS bindings for the browser extension (phase 2).
 wasm-bindgen = { version = "=0.2.127", optional = true }
 # Feature-gated: on wasm32-unknown-unknown, getrandom cannot tell from the
 # target alone whether JavaScript exists, so `SysRng` has no backend until
 # `wasm_js` points it at Crypto.getRandomValues. Without this the crate builds
 # for the browser and then fails at runtime the first time it needs a nonce.
-getrandom = { version = "=0.4.3", optional = true }
+getrandom = { version = "=0.4.4", optional = true }
 # Feature-gated: moves the already-Serialize records across the JS boundary.
 # The alternative is hand-marshalling every field, which is more code and more
 # places to get an AAD-bound field wrong.
